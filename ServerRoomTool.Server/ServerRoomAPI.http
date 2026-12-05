@@ -1,0 +1,45 @@
+﻿@baseUrl = https://localhost:7072
+
+### Create a Rack
+POST {{baseUrl}}/api/Rack
+Content-Type: application/json
+
+{
+  "name": "Rack A",
+  "location": "Server Room 1"
+}
+
+### Get all Rack
+GET https://localhost:7072/api/Rack
+Accept: application/json
+
+### Update Rack
+PUT https://localhost:7072/api/Rack/fbd0c7d9-dc5a-4bbd-a2a3-55099193f7c7
+Content-Type: application/json
+
+{
+  "name": "Rack A - Updated",
+  "location": "Server Room 2"
+}
+
+### Delete Rack
+DELETE https://localhost:7072/api/Rack/fbd0c7d9-dc5a-4bbd-a2a3-55099193f7c7
+
+###
+###
+PUT https://localhost:7072/api/Rack/e6b241a5-3b5b-4a57-9926-ca7cdd9f90c8
+Content-Type: application/json
+
+{
+  "name": "Rack Updated",
+  "location": "Zone B - Updated"
+}
+
+###
+POST https://localhost:7072/api/Server
+Content-Type: application/json
+
+{
+  "name": "SRV-A021-01",
+  "rackId": "e6b241a5-3b5b-4a57-9926-ca7cdd9f90c8"
+}

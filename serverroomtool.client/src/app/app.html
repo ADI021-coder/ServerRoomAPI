@@ -1,0 +1,273 @@
+
+<div class="page">
+
+  <p *ngIf="loading">Loading dashboard data...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <header class="topbar">
+    <div>
+      <h1>ServerRoomAPI</h1>
+      <p class="subtitle">Rack, sensor, telemetry &amp; threshold CRUD console</p>
+    </div>
+
+    <div class="summary">
+      <span>Racks: <strong>{{ racks.length }}</strong></span>
+      <span>Sensors: <strong>{{ sensors.length }}</strong></span>
+      <span>Servers: <strong>{{ servers.length }}</strong></span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="activeTab === 'racks'"
+            (click)="activeTab = 'racks'">
+      Racks &amp; Devices
+    </button>
+
+    <button type="button" [class.active]="activeTab === 'sensors'"
+            (click)="activeTab = 'sensors'">
+      Sensors &amp; Readings
+    </button>
+
+    <button type="button" [class.active]="activeTab === 'servers'"
+            (click)="activeTab = 'servers'">
+      Servers &amp; Systems
+    </button>
+  </nav>
+
+  <!-- TAB 1: RACKS & DEVICES -->
+
+  <section *ngIf="activeTab === 'racks'" class="panel">
+
+    <h2>{{ editingRackId !== null ? 'Edit Rack / Device' : 'Add Rack / Device' }}</h2>
+
+    <form (ngSubmit)="saveRack()" class="crud-form">
+
+      <label>
+        Name
+        <input type="text" name="rackName"
+               [(ngModel)]="rackForm.name"
+               placeholder="Rack-A03" required />
+      </label>
+
+      <label>
+        Zone / Location
+        <input type="text" name="location"
+               [(ngModel)]="rackForm.location"
+               placeholder="Row A - Cold Aisle" required />
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ editingRackId !== null ? 'Update' : 'Create' }}
+        </button>
+
+        <button type="button" *ngIf="editingRackId !== null"
+                (click)="resetRackForm()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Zone</th>
+          <th>Load (kW)</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let rack of racks">
+          <td>{{ rack.id }}</td>
+          <td>{{ rack.name }}</td>
+          <td>{{ rack.location }}</td>
+          <td>{{ getRackPower(rack.id) | number:'1.1-1' }}</td>
+          <td>{{ getRackStatus(rack.id) }}</td>
+
+          <td class="actions">
+            <button type="button" (click)="editRack(rack)">Edit</button>
+            <button type="button" (click)="deleteRack(rack.id)">Delete</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="racks.length === 0">
+          <td colspan="6" class="empty">No racks added yet.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- TAB 2: SENSORS & READINGS -->
+
+  <section *ngIf="activeTab === 'sensors'" class="panel">
+
+    <h2>{{ editingSensorId !== null ? 'Edit Sensor / Reading' : 'Register Sensor & Log Reading' }}</h2>
+
+    <form (ngSubmit)="saveSensor()" class="crud-form">
+
+      <label>
+        Server
+        <select name="serverId" [(ngModel)]="sensorForm.serverId" required>
+          <option *ngFor="let server of servers" [ngValue]="server.id">
+            {{ server.name }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Sensor Code
+        <input type="text" name="sensorName"
+               [(ngModel)]="sensorForm.name"
+               placeholder="TMP-A02-01" required />
+      </label>
+
+      <label>
+        Metric
+        <select name="sensorType" [(ngModel)]="sensorForm.type">
+          <option value="Temperature">Temperature</option>
+          <option value="Humidity">Humidity</option>
+          <option value="Power">Power</option>
+        </select>
+      </label>
+
+      <label>
+        Max Threshold
+        <input type="number" step="0.1" name="threshold"
+               [(ngModel)]="sensorForm.threshold" />
+      </label>
+
+      <label>
+        Latest Reading
+        <input type="number" step="0.1" name="value"
+               [(ngModel)]="sensorForm.value" />
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ editingSensorId !== null ? 'Update' : 'Create' }}
+        </button>
+
+        <button type="button" *ngIf="editingSensorId !== null"
+                (click)="resetSensorForm()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Code</th>
+          <th>Rack</th>
+          <th>Metric</th>
+          <th>Latest Reading</th>
+          <th>Max Threshold</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let s of sensors">
+          <td>{{ s.id }}</td>
+          <td>{{ s.name }}</td>
+          <td>{{ getRackName(s.serverId) }}</td>
+          <td>{{ s.type }}</td>
+          <td>{{ s.value }} {{ s.unit }}</td>
+          <td>{{ s.threshold }} {{ s.unit }}</td>
+
+          <td class="actions">
+            <button type="button" (click)="editSensor(s)">Edit</button>
+            <button type="button" (click)="deleteSensor(s.id)">Delete</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="sensors.length === 0">
+          <td colspan="7" class="empty">No sensors registered yet.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- TAB 3: SERVERS & SYSTEMS -->
+
+  <section *ngIf="activeTab === 'servers'" class="panel">
+
+    <h2>{{editingServerId !== null ? 'Edit Server' : 'Register Server'}}</h2>
+    
+    <form (ngSubmit)="saveServer()" class="crud-form">
+
+      <label>
+        Server Name
+        <input type="text"
+               name="serverName"
+               [(ngModel)]="serverForm.name"
+               placeholder="SRV-A021-02"
+               required />
+      </label>
+
+      <label>
+        Rack
+        <select name="rackId" [(ngModel)]="serverForm.rackId" required>
+          <option value="" disabled>Select a rack</option>
+          <option *ngFor="let rack of racks" [ngValue]="rack.id">
+            {{ rack.name }}
+          </option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ editingServerId !== null ? 'Update' : 'Create' }}
+        </button>
+
+        <button type="button"
+                *ngIf="editingServerId !== null"
+                (click)="resetServerForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+  <h2>Registered Servers</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Server</th>
+        <th>Rack</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let s of servers">
+        <td>{{ s.id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ getRackNameForServer(s.rackId) }}</td>
+
+        <td class="actions">
+          <button type="button" (click)="editServer(s)">Edit</button>
+          <button type="button" (click)="deleteServer(s.id)">Delete</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="servers.length === 0">
+        <td colspan="4" class="empty">No servers registered yet.</td>
+      </tr>
+    </tbody>
+  </table>
+
+
+  </section>
+
+</div>

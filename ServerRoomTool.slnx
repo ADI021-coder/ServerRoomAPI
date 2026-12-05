@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="serverroomtool.client/serverroomtool.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ServerRoomTool.Server/ServerRoomTool.Server.csproj" />
+</Solution>
