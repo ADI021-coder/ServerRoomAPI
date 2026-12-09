@@ -249,39 +249,50 @@ Actual ports may vary depending on the local launch configuration.
 
 Base route: `/api/Rack`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Rack` | Retrieve all racks |
-| GET | `/api/Rack/{id}` | Retrieve a rack by ID |
-| POST | `/api/Rack` | Create a new rack |
-| PUT | `/api/Rack/{id}` | Update an existing rack |
-| DELETE | `/api/Rack/{id}` | Delete a rack |
+| Method | Endpoint | Description | Success |
+|--------|----------|-------------|---------|
+| GET | `/api/racks` | Retrieve all racks | 200
+| GET | `/api/racks/{id}` | Retrieve a rack by ID | 200
+| POST | `/api/racks` | Create a new rack | 201
+| PUT | `/api/racks/{id}` | Update an existing rack | 200
+| DELETE | `/api/racks/{id}` | Delete a rack | 204
 
 ### Server API
 
 Base route: `/api/Server`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Server` | Retrieve all servers |
-| GET | `/api/Server/{id}` | Retrieve a server by ID |
-| POST | `/api/Server` | Create a new server |
-| PUT | `/api/Server/{id}` | Update an existing server |
-| DELETE | `/api/Server/{id}` | Delete a server |
+| Method | Endpoint | Description | Success |
+|--------|----------|-------------|---------|
+| GET | `/api/servers` | Retrieve all servers | 200
+| GET | `/api/servers/{id}` | Retrieve a server by ID | 200
+| POST | `/api/servers` | Create a new server | 201
+| PUT | `/api/servers/{id}` | Update an existing server | 200
+| DELETE | `/api/servers/{id}` | Delete a server | 204
 
 ### Sensor API
 
 Base route: `/api/Sensor`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Sensor` | Retrieve all sensors |
-| GET | `/api/Sensor/{id}` | Retrieve a sensor by ID |
-| POST | `/api/Sensor` | Create a new sensor |
-| PUT | `/api/Sensor/{id}` | Update an existing sensor |
-| DELETE | `/api/Sensor/{id}` | Delete a sensor |
+| Method | Endpoint | Description | Success |
+|--------|----------|-------------|---------|
+| GET | `/api/sensors` | Retrieve all sensors | 200
+| GET | `/api/sensors/{id}` | Retrieve a sensor by ID | 200
+| POST | `/api/sensors` | Create a new sensor | 201
+| PUT | `/api/sensor/{id}` | Update an existing sensor | 200
+| DELETE | `/api/sensor/{id}` | Delete a sensor | 204
 
-*Note: These routes describe the intended CRUD endpoint structure. Refer to the controller implementations for the exact response formats and validation behaviour.*
+*Note: These routes describe the intended CRUD endpoint structure. Refer to the controller implementations for the exact response formats and validation behavior.*
+
+### Error responses
+- `400` for validation errors (missing or too-long fields, or a non-existent `rackId`/`serverId`)
+- `404` when the requested ID does not exist
+
+## Known limitations and next steps
+- No authentication or authorization yet
+- No pagination or filtering on list endpoints
+- Deleting a rack or server cascades to its children (a production version would restrict or soft-delete)
+- Sensors store only the latest value; a `SensorReading` table would keep history
+- No automated tests yet
 
 ---
 
@@ -430,7 +441,7 @@ ServerRoomAPI/
 │   │
 │   ├── Entities/
 │   │   ├── Rack.cs
-│   │   ├── Server.cs
+│   │   ├── ServerNode.cs
 │   │   └── Sensor.cs
 │   │
 │   ├── Migrations/
