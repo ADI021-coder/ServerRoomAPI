@@ -166,14 +166,6 @@ Supported monitoring types in the prototype include:
 - Humidity (%)
 - Power (kW)
 
-### 4. Threshold-Based Monitoring
-
-The application includes basic threshold evaluation for sensor readings.
-
-When a sensor reading exceeds its configured threshold, the associated rack can be identified as requiring maintenance.
-
-This provides a foundation for more advanced monitoring and alert-management functionality in future versions.
-
 ---
 
 ## Database Design
