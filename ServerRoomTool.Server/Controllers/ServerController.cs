@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServerRoomTool.Server.Data;
 using ServerRoomTool.Server.DTO;
@@ -7,7 +6,7 @@ using ServerRoomTool.Server.Entities;
 
 namespace ServerRoomTool.Server.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/servers")]
     [ApiController]
     public class ServerController : ControllerBase
     {
@@ -58,7 +57,14 @@ namespace ServerRoomTool.Server.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateServer([FromBody] ServerDTO serverDTO)
         {
-            var server = new Server.Entities.Server
+            var rackExists = await _context.Racks.AnyAsync(r => r.Id == serverDTO.RackId);
+            if (!rackExists)
+            {
+                ModelState.AddModelError(nameof(serverDTO.RackId), "Rack does not exist");
+                return ValidationProblem(ModelState);
+            }
+
+            var server = new ServerNode
             {
                 Name = serverDTO.Name,
                 RackId = serverDTO.RackId
@@ -90,6 +96,13 @@ namespace ServerRoomTool.Server.Controllers
 
             if (server == null)
                 return NotFound();
+
+            var rackExists = await _context.Racks.AnyAsync(r => r.Id == serverDTO.RackId);
+            if (!rackExists)
+            {
+                ModelState.AddModelError(nameof(serverDTO.RackId), "Rack does not exist");
+                return ValidationProblem(ModelState);
+            }
 
             server.Name = serverDTO.Name;
             server.RackId = serverDTO.RackId;

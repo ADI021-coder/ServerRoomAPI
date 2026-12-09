@@ -29,11 +29,13 @@ namespace ServerRoomTool.Server.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Location")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -48,7 +50,8 @@ namespace ServerRoomTool.Server.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("ServerId")
                         .HasColumnType("uniqueidentifier");
@@ -58,11 +61,13 @@ namespace ServerRoomTool.Server.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Unit")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal?>("Value")
                         .HasColumnType("decimal(18,2)");
@@ -74,7 +79,7 @@ namespace ServerRoomTool.Server.Migrations
                     b.ToTable("Sensors");
                 });
 
-            modelBuilder.Entity("ServerRoomTool.Server.Entities.Server", b =>
+            modelBuilder.Entity("ServerRoomTool.Server.Entities.ServerNode", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -82,7 +87,8 @@ namespace ServerRoomTool.Server.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("RackId")
                         .HasColumnType("uniqueidentifier");
@@ -96,7 +102,7 @@ namespace ServerRoomTool.Server.Migrations
 
             modelBuilder.Entity("ServerRoomTool.Server.Entities.Sensor", b =>
                 {
-                    b.HasOne("ServerRoomTool.Server.Entities.Server", "Server")
+                    b.HasOne("ServerRoomTool.Server.Entities.ServerNode", "Server")
                         .WithMany()
                         .HasForeignKey("ServerId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -105,7 +111,7 @@ namespace ServerRoomTool.Server.Migrations
                     b.Navigation("Server");
                 });
 
-            modelBuilder.Entity("ServerRoomTool.Server.Entities.Server", b =>
+            modelBuilder.Entity("ServerRoomTool.Server.Entities.ServerNode", b =>
                 {
                     b.HasOne("ServerRoomTool.Server.Entities.Rack", "Rack")
                         .WithMany()

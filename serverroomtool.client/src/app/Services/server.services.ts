@@ -14,7 +14,7 @@ export interface Server {
 })
 export class ServerService {
 
-  private apiUrl = '/api/Server';
+  private apiUrl = '/api/servers';
 
   constructor(private http: HttpClient) {}
 

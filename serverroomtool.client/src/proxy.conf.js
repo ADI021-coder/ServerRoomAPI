@@ -14,12 +14,6 @@ const PROXY_CONFIG = {
     changeOrigin: true,
     logLevel: 'debug'
   },
-  '/weatherforecast': {
-    target,
-    secure: false,
-    changeOrigin: true,
-    logLevel: 'debug'
-  }
 };
 
 module.exports = PROXY_CONFIG;

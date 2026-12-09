@@ -14,7 +14,7 @@ export interface Rack {
 })
 export class RackService {
 
-  private apiUrl = '/api/Rack';
+  private apiUrl = '/api/racks';
 
   constructor(private http: HttpClient) {}
 

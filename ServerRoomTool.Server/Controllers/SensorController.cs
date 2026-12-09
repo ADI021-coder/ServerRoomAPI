@@ -7,7 +7,7 @@ using ServerRoomTool.Server.Entities;
 
 namespace ServerRoomTool.Server.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/sensors")]
     [ApiController]
     public class SensorController : ControllerBase
     {
@@ -66,6 +66,13 @@ namespace ServerRoomTool.Server.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateSensor([FromBody] SensorDTO sensorDTO)
         {
+            var serverExists = await _context.Servers.AnyAsync(s => s.Id == sensorDTO.ServerId);
+            if (!serverExists)
+            {
+                ModelState.AddModelError(nameof(sensorDTO.ServerId), "Server does not exist");
+                return ValidationProblem(ModelState);
+            }
+
             var sensor = new Sensor
             {
                 Name = sensorDTO.Name,
@@ -106,6 +113,13 @@ namespace ServerRoomTool.Server.Controllers
 
             if (sensor == null)
                 return NotFound();
+
+            var serverExists = await _context.Servers.AnyAsync(s => s.Id == sensorDTO.ServerId);
+            if (!serverExists)
+            {
+                ModelState.AddModelError(nameof(sensorDTO.ServerId), "Server does not exist");
+                return ValidationProblem(ModelState);
+            }
 
             sensor.Name = sensorDTO.Name;
             sensor.Type = sensorDTO.Type;

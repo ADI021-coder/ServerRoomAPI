@@ -18,7 +18,7 @@ export interface Sensor {
 })
 export class SensorService {
 
-  private apiUrl = '/api/Sensor';
+  private apiUrl = '/api/sensors';
 
   constructor(private http: HttpClient) {}
 

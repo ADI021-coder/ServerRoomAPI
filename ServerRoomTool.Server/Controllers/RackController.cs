@@ -7,7 +7,7 @@ using ServerRoomTool.Server.Entities;
 
 namespace ServerRoomTool.Server.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/racks")]
     [ApiController]
     public class RackController : ControllerBase
     {
@@ -17,6 +17,13 @@ namespace ServerRoomTool.Server.Controllers
         {
             _context = context;
         }
+
+        private static RackDTO ToDto(Rack r) => new()
+        {
+            Id = r.Id,
+            Name = r.Name,
+            Location = r.Location
+        };
 
         // GET: api/racks
         [HttpGet]
@@ -34,9 +41,29 @@ namespace ServerRoomTool.Server.Controllers
             return Ok(racks);
         }
 
+        //GET: api/racks/{id}
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetRackById(Guid id)
+        {
+            var rack = await _context.Racks
+                .Where(r => r.Id == id)
+                .Select(r => new RackDTO
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Location = r.Location
+                })
+                .FirstOrDefaultAsync();
+            if (rack == null)
+            {
+                return NotFound();
+            }
+            return Ok(rack);
+        }
+
         //POST: api/racks
         [HttpPost]
-        public async Task<IActionResult> CreateRack(RackDTO racksDTO)
+        public async Task<IActionResult> CreateRack([FromBody] RackDTO racksDTO)
         {
             var rack = new Rack
             {
@@ -47,12 +74,12 @@ namespace ServerRoomTool.Server.Controllers
             _context.Racks.Add(rack);
             await _context.SaveChangesAsync();
 
-            return Ok(rack);
+            return CreatedAtAction(nameof(GetRackById), new { id = rack.Id}, ToDto(rack));
         }
 
         //PUT: api/racks/{id}
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateRack(Guid id, RackDTO rackDTO) 
+        public async Task<IActionResult> UpdateRack(Guid id, [FromBody] RackDTO rackDTO) 
         {
             var rack = await _context.Racks.FindAsync(id);
             if (rack == null) 
@@ -64,7 +91,7 @@ namespace ServerRoomTool.Server.Controllers
 
             await _context.SaveChangesAsync();
 
-            return Ok(rack);
+            return Ok(ToDto(rack));
         }
 
         //DELETE: api/racks/{id}

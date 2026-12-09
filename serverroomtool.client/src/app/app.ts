@@ -5,9 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { RackService, Rack } from './Services/rack.services';
 import { ServerService, Server } from './Services/server.services';
 import { SensorService, Sensor } from './Services/sensor.services';
-import { ChangeDetectionStrategy } from '@angular/compiler';
-
-
 
 @Component({
   selector: 'app-root',

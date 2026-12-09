@@ -5,18 +5,17 @@ namespace ServerRoomTool.Server.DTO
 {
     public class SensorDTO
     {
-        [Key]
         public Guid Id { get; set; }
 
-        [Required]
+        [Required, MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [Required]
+        [Required, MaxLength(50)]
         public string Type { get; set; } = string.Empty;
 
         public decimal? Value { get; set; }
 
-        [Required]
+        [Required, MaxLength(20)]
         public string Unit { get; set; } = string.Empty;
 
         public decimal? Threshold { get; set; }
